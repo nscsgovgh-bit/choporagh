@@ -1,0 +1,15 @@
+{% extends "admin/base.html" %}
+{% block title %}Menu{% endblock %}
+{% block content %}
+<h1 class="mt">Menu</h1>
+<p><a class="btn small" href="{{ url_for('admin.menu_new') }}">+ New item</a></p>
+{% for it in items %}
+<div class="ocard {{ '' if it.available else 'pay' }}">
+  <span><strong>{{ it.name }}</strong> - GH₵ {{ it.base_price|cedis }}<br><small>{{ it.category }} · {{ it.options|length }} option(s) · {{ 'On sale' if it.available else 'SOLD OUT' }}</small></span>
+  <span class="actions">
+    <form method="post" action="{{ url_for('admin.menu_toggle', item_id=it.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn small ghost" type="submit">{{ 'Mark sold out' if it.available else 'Put back on sale' }}</button></form>
+    <a class="btn small" href="{{ url_for('admin.menu_edit', item_id=it.id) }}">Edit</a>
+  </span>
+</div>
+{% endfor %}
+{% endblock %}

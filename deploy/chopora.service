@@ -1,0 +1,19 @@
+# /etc/systemd/system/chopora.service
+[Unit]
+Description=Chopora ordering site
+After=network.target postgresql.service
+
+[Service]
+User=chopora
+Group=chopora
+WorkingDirectory=/srv/chopora
+EnvironmentFile=/srv/chopora/.env
+ExecStart=/srv/chopora/venv/bin/gunicorn -w 3 -b 127.0.0.1:8000 --access-logfile - wsgi:app
+Restart=always
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ReadWritePaths=/srv/chopora/instance /srv/chopora/app/static/uploads
+
+[Install]
+WantedBy=multi-user.target

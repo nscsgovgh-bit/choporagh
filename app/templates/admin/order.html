@@ -1,0 +1,78 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ o.ref }}{% endblock %}
+{% block content %}
+{% set pay = o.latest_payment %}
+<h1 class="mt">{{ o.ref }} <span class="status-pill">{{ o.status_label }}</span></h1>
+<div class="panel">
+  <dl class="kv">
+    <dt>Customer</dt><dd>{{ o.customer_name }}</dd>
+    <dt>Phone</dt><dd><a class="mono" href="tel:{{ o.phone }}">{{ o.phone }}</a> · <a href="https://wa.me/233{{ o.phone[1:] }}" rel="noopener noreferrer" target="_blank">WhatsApp</a></dd>
+    <dt>Location</dt><dd>{{ o.location }}{% if o.landmark %}<br>Landmark: {{ o.landmark }}{% endif %}
+      {% if o.lat is not none and o.lng is not none %}<br><a href="https://www.google.com/maps?q={{ o.lat }},{{ o.lng }}" rel="noopener noreferrer" target="_blank">Open GPS pin in Maps</a>{% endif %}</dd>
+    {% if o.note %}<dt>Note</dt><dd>{{ o.note }}</dd>{% endif %}
+    <dt>Placed</dt><dd>{{ o.created_at|dt }}</dd>
+  </dl>
+</div>
+<div class="panel">
+  <h3>Items</h3>
+  <table class="table">
+    {% for i in o.items %}<tr><td>{{ i.qty }} × {{ i.item_name }}{% if i.option_label %} ({{ i.option_label }}){% endif %}</td><td class="num">GH₵ {{ i.line_total|cedis }}</td></tr>{% endfor %}
+    {% if o.delivery_fee and not o.fee_on_delivery %}<tr><td>Delivery (included in MoMo)</td><td class="num">GH₵ {{ o.delivery_fee|cedis }}</td></tr>{% endif %}
+    <tr class="total"><td>MoMo amount expected</td><td class="num">GH₵ {{ o.total|cedis }}</td></tr>
+  </table>
+</div>
+{% if o.fee_on_delivery %}
+<div class="panel">
+  <h3>Delivery fee (customer pays the rider)</h3>
+  <p>Currently: <strong>{% if o.rider_fee %}GH₵ {{ o.rider_fee|cedis }}{% else %}not set{% endif %}</strong>. The customer sees this on their order page. It is <u>not</u> part of the MoMo payment.</p>
+  <form method="post" action="{{ url_for('admin.rider_fee', ref=o.ref) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="fee">Delivery fee (GH₵)</label>
+    <input id="fee" name="fee" type="text" inputmode="decimal" placeholder="e.g. 15" value="{{ (o.rider_fee|cedis) if o.rider_fee else '' }}">
+    <div class="actions">
+      <button class="btn small" type="submit">Save fee</button>
+      {% if o.rider_fee %}<button class="btn small ghost" name="clear" value="1" type="submit">Remove fee</button>{% endif %}
+    </div>
+  </form>
+</div>
+{% endif %}
+
+{% if pay %}
+<div class="panel">
+  <h3>MoMo payment claimed by customer</h3>
+  <dl class="kv">
+    <dt>Transaction ID</dt><dd class="mono">{{ pay.txn_id }}</dd>
+    <dt>Paid from</dt><dd class="mono">{{ pay.sender_phone }}</dd>
+    <dt>Submitted</dt><dd>{{ pay.submitted_at|dt }}</dd>
+    <dt>Result</dt><dd>{{ pay.status }}{% if pay.reviewed_by %} by {{ pay.reviewed_by }}{% endif %}</dd>
+  </dl>
+</div>
+{% endif %}
+
+{% if o.status == S.AWAITING %}
+<div class="warn">
+  <strong>Verify in your own MoMo SMS or MoMo statement - never from a screenshot.</strong><br>
+  It must show: <strong>GH₵ {{ o.total|cedis }}</strong> received, Transaction ID <span class="mono">{{ pay.txn_id }}</span>, from <span class="mono">{{ pay.sender_phone }}</span>{% if o.created_at %}, reference <span class="mono">{{ o.ref }}</span>{% endif %}.
+</div>
+<form method="post" action="{{ url_for('admin.order_action', ref=o.ref) }}" class="panel">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label class="check"><input type="checkbox" name="seen_sms" value="1"> I can see this exact payment (amount + ID) in my MoMo SMS/statement.</label>
+  <div class="actions">
+    <button class="btn" name="action" value="confirm" type="submit">Confirm payment</button>
+    <button class="btn ghost" name="action" value="reject" type="submit">Not found - ask customer to retry</button>
+  </div>
+</form>
+{% endif %}
+
+<div class="actions">
+  {% for act, label, from in [('prepare','Start preparing',S.PAID),('dispatch','Out for delivery',S.PREPARING),('deliver','Mark delivered',S.OUT)] %}
+    {% if o.status == from %}
+    <form method="post" action="{{ url_for('admin.order_action', ref=o.ref) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn yellow" name="action" value="{{ act }}" type="submit">{{ label }}</button></form>
+    {% endif %}
+  {% endfor %}
+  {% if o.status in (S.PENDING, S.AWAITING, S.PAID, S.PREPARING) %}
+    <form method="post" action="{{ url_for('admin.order_action', ref=o.ref) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn danger" name="action" value="cancel" type="submit">Cancel order</button></form>
+  {% endif %}
+</div>
+{% if o.status in (S.PAID, S.PREPARING) %}<p class="hint">If you cancel a paid order, refund the customer on MoMo yourself.</p>{% endif %}
+{% endblock %}

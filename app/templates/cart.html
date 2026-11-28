@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Your cart - Chopora{% endblock %}
+{% block content %}
+<h1 class="mt">Your cart</h1>
+{% if not lines %}
+  <div class="panel center"><p>Your cart is empty.</p><a class="btn" href="{{ url_for('shop.menu') }}">See the menu</a></div>
+{% else %}
+<div class="panel">
+<table class="table">
+  {% for l in lines %}
+  <tr>
+    <td><strong>{{ l.item.name }}</strong>{% if l.option %}<br><small>{{ l.option.label }}</small>{% endif %}<br><small>GH₵ {{ l.unit|cedis }} each</small></td>
+    <td>
+      <form class="line-form" method="post" action="{{ url_for('shop.cart_update') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="idx" value="{{ l.idx }}">
+        <input type="number" name="qty" value="{{ l.qty }}" min="0" max="20" aria-label="Quantity">
+        <button class="btn small ghost" type="submit">Update</button>
+      </form>
+      <small class="hint">0 removes</small>
+    </td>
+    <td class="num">GH₵ {{ l.total|cedis }}</td>
+  </tr>
+  {% endfor %}
+  {% if settings.delivery_mode != 'none' %}<tr><td colspan="2">Food total</td><td class="num">GH₵ {{ subtotal|cedis }}</td></tr>{% endif %}
+  {% if settings.delivery_mode == 'rider' %}
+  <tr><td colspan="2">Delivery</td><td class="num">Pay the rider</td></tr>
+  <tr class="total"><td colspan="2">Pay now on MoMo</td><td class="num">GH₵ {{ subtotal|cedis }}</td></tr>
+  {% elif settings.delivery_mode == 'fixed' %}
+  <tr><td colspan="2">Delivery</td><td class="num">GH₵ {{ fee|cedis }}</td></tr>
+  <tr class="total"><td colspan="2">Total to pay</td><td class="num">GH₵ {{ (subtotal + fee)|cedis }}</td></tr>
+  {% else %}
+  <tr class="total"><td colspan="2">Total to pay</td><td class="num">GH₵ {{ subtotal|cedis }}</td></tr>
+  {% endif %}
+</table>
+{% if settings.delivery_mode == 'rider' %}<p class="hint">Delivery is not included. The rider tells you the delivery fee for your area, and you pay it to the rider when your food arrives.</p>{% endif %}
+</div>
+<a class="btn block" href="{{ url_for('shop.checkout') }}">Checkout - delivery details</a>
+<p class="center"><a href="{{ url_for('shop.menu') }}">+ Add more food</a></p>
+{% endif %}
+{% endblock %}

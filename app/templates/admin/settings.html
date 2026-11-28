@@ -1,0 +1,26 @@
+{% extends "admin/base.html" %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<h1 class="mt">Shop settings</h1>
+<form class="panel" method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label for="momo_number">MTN MoMo number customers pay to</label>
+  <input id="momo_number" name="momo_number" type="tel" required value="{{ request.form.get('momo_number', settings.momo_number) }}">
+  <label for="momo_name">Name registered on that MoMo account (shown to customers)</label>
+  <input id="momo_name" name="momo_name" type="text" maxlength="60" required value="{{ request.form.get('momo_name', settings.momo_name) }}">
+  <label for="delivery_mode">How delivery is charged</label>
+  <select id="delivery_mode" name="delivery_mode">
+    <option value="none" {{ 'selected' if settings.delivery_mode == 'none' }}>No delivery charge shown (riders negotiate with customers)</option>
+    <option value="rider" {{ 'selected' if settings.delivery_mode == 'rider' }}>Customer pays the rider on arrival (price depends on place)</option>
+    <option value="fixed" {{ 'selected' if settings.delivery_mode == 'fixed' }}>Fixed fee added to the MoMo payment</option>
+  </select>
+  <label for="delivery_fee">Fixed delivery fee (GH₵) - only used for "Fixed fee"</label>
+  <input id="delivery_fee" name="delivery_fee" type="text" inputmode="decimal" value="{{ request.form.get('delivery_fee', settings.delivery_fee|int|cedis) }}">
+  <label for="pay_window_min">Minutes a customer has to pay</label>
+  <input id="pay_window_min" name="pay_window_min" type="number" min="5" max="120" required value="{{ request.form.get('pay_window_min', settings.pay_window_min) }}">
+  <label for="contact_phone">Phone shown to customers</label>
+  <input id="contact_phone" name="contact_phone" type="tel" required value="{{ request.form.get('contact_phone', settings.contact_phone) }}">
+  <label class="check"><input type="checkbox" name="shop_open" value="1" {{ 'checked' if settings.shop_open == '1' }}> Shop is open (untick to stop new orders)</label>
+  <br><button class="btn" type="submit">Save settings</button>
+</form>
+{% endblock %}

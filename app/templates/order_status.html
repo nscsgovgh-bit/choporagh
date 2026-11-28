@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Order {{ order.ref }} - Chopora{% endblock %}
+{% block head %}{% if order.status not in (S.DELIVERED, S.CANCELLED, S.EXPIRED) %}<meta http-equiv="refresh" content="30">{% endif %}{% endblock %}
+{% block content %}
+{% set flow = [S.PAID, S.PREPARING, S.OUT, S.DELIVERED] %}
+<h1 class="mt">Order {{ order.ref }}</h1>
+<p><button type="button" class="btn small ghost copy" data-copy="{{ order.ref }}"><span class="copy-label">Copy reference</span></button></p>
+<div class="panel">
+  <span class="status-pill {{ 'good' if order.status == S.DELIVERED else ('bad' if order.status in (S.CANCELLED, S.EXPIRED) else '') }}">{{ order.status_label }}</span>
+  {% if order.status in (S.PENDING, S.EXPIRED) %}
+    <p>We have not received your payment details yet.</p>
+    <a class="btn" href="{{ url_for('shop.pay', ref=order.ref) }}">Pay now</a>
+  {% elif order.status == S.AWAITING %}
+    <p>Thanks! We are checking your MoMo payment. This usually takes a few minutes. This page refreshes by itself.</p>
+  {% elif order.status == S.CANCELLED %}
+    <p>This order was cancelled. If you paid, call us on <a href="tel:{{ settings.contact_phone }}">{{ settings.contact_phone }}</a> for help.</p>
+  {% else %}
+    <div class="track">
+      {% for s in flow %}
+        {% set done = flow.index(order.status) >= loop.index0 %}
+        <div class="s {{ 'done' if done }} {{ 'now' if order.status == s }}"><span class="dot"></span>{{ S.STATUS_LABELS[s] }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+  {% if order.latest_payment and order.latest_payment.status == 'REJECTED' and order.status == S.PENDING %}
+    <div class="banner">We could not match your payment. Please re-check the Transaction ID and submit again.</div>
+  {% endif %}
+</div>
+<div class="panel">
+  <h3>Your order</h3>
+  <table class="table">
+    {% for i in order.items %}<tr><td>{{ i.qty }} × {{ i.item_name }}{% if i.option_label %} ({{ i.option_label }}){% endif %}</td><td class="num">GH₵ {{ i.line_total|cedis }}</td></tr>{% endfor %}
+    {% if order.fee_on_delivery %}
+    <tr class="total"><td>Food total (MoMo)</td><td class="num">GH₵ {{ order.total|cedis }}</td></tr>
+    <tr><td>Delivery - pay the rider on arrival</td><td class="num">{% if order.rider_fee %}GH₵ {{ order.rider_fee|cedis }}{% else %}rider will confirm{% endif %}</td></tr>
+    {% else %}
+    {% if order.delivery_fee %}<tr><td>Delivery</td><td class="num">GH₵ {{ order.delivery_fee|cedis }}</td></tr>{% endif %}
+    <tr class="total"><td>Total</td><td class="num">GH₵ {{ order.total|cedis }}</td></tr>
+    {% endif %}
+  </table>
+  <p class="hint">Deliver to: {{ order.location }}{% if order.landmark %} ({{ order.landmark }}){% endif %}</p>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/copy.js') }}" defer></script>{% endblock %}

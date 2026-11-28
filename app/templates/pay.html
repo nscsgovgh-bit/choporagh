@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Pay with MoMo - Chopora{% endblock %}
+{% block content %}
+<h1 class="mt">Pay with MTN MoMo</h1>
+<div class="momo">
+  <div>Send exactly</div>
+  <div class="amount">GH₵ {{ order.total|cedis }}</div>
+  <div>to this MoMo number</div>
+  <div class="number">{{ settings.momo_number }}</div>
+  <div class="name">Name: {{ settings.momo_name }}</div>
+  <div>In the <strong>reference</strong> write:</div>
+  <button type="button" class="ref copy" data-copy="{{ order.ref }}" aria-label="Copy order reference">
+  <span>{{ order.ref }}</span> <small class="copy-label">Tap to copy</small>
+</button>
+</div>
+{% if late %}
+  <div class="banner">This order's payment time ran out. If you already paid, enter your Transaction ID below and we will check it.</div>
+{% else %}
+  <div class="timer">Time left: <span id="timer" data-deadline="{{ order.pay_deadline.isoformat() }}"></span></div>
+{% endif %}
+<div class="panel">
+  <ol class="steps">
+    <li>Dial the MTN MoMo menu and choose <strong>Send Money</strong> to the number above.</li>
+    <li>Check that the <strong>name</strong> shown on your phone is <strong>{{ settings.momo_name }}</strong> before you confirm.</li>
+    <li>Pay <strong>GH₵ {{ order.total|cedis }}</strong> exactly, with <strong>{{ order.ref }}</strong> as reference.</li>
+    <li>You will get an SMS with a <strong>Transaction ID</strong>. Type it below.</li>
+  </ol>
+</div>
+<form class="panel" method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label for="txn_id">Transaction ID from your MoMo SMS</label>
+  <input id="txn_id" name="txn_id" type="text" maxlength="24" autocomplete="off" required>
+  <label for="sender_phone">MoMo number you paid from</label>
+  <input id="sender_phone" name="sender_phone" type="tel" inputmode="tel" maxlength="16" required value="{{ order.phone }}">
+  <br><button class="btn block" type="submit">I have paid</button>
+  <p class="hint center">We never ask for your MoMo PIN. Never share it with anyone.</p>
+</form>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/countdown.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/copy.js') }}" defer></script>
+{% endblock %}

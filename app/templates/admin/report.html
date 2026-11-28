@@ -1,0 +1,11 @@
+{% extends "admin/base.html" %}
+{% block title %}Sales{% endblock %}
+{% block content %}
+<h1 class="mt">Sales - last 14 days</h1>
+<p class="hint">Counts confirmed-paid orders only (excludes cancelled).</p>
+<div class="panel"><table class="table">
+<tr><th>Date</th><th class="num">Orders</th><th class="num">Money (incl. delivery)</th></tr>
+{% for d, n, total in rows %}<tr><td>{{ d }}</td><td class="num">{{ n }}</td><td class="num">GH₵ {{ (total or 0)|cedis }}</td></tr>
+{% else %}<tr><td colspan="3">No paid orders yet.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Delivery details - Chopora{% endblock %}
+{% block content %}
+<h1 class="mt">Delivery details</h1>
+<div class="panel">
+  {% for l in lines %}<div>{{ l.qty }} × {{ l.item.name }}{% if l.option %} ({{ l.option.label }}){% endif %}</div>{% endfor %}
+  {% if settings.delivery_mode == 'rider' %}
+  <p><strong>Pay now on MoMo: GH₵ {{ subtotal|cedis }}</strong></p>
+  <p class="hint">Delivery fee depends on your area. You pay it to the rider when your food arrives.</p>
+  {% elif settings.delivery_mode == 'fixed' %}
+  <p><strong>Total with delivery: GH₵ {{ (subtotal + fee)|cedis }}</strong></p>
+  {% else %}
+  <p><strong>Total to pay: GH₵ {{ subtotal|cedis }}</strong></p>
+  {% endif %}
+</div>
+<form class="panel" method="post" autocomplete="on">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+  <label for="name">Your name</label>
+  <input id="name" name="name" type="text" maxlength="60" required autocomplete="name" value="{{ form.name }}">
+  <label for="phone">Phone number (the rider will call this)</label>
+  <input id="phone" name="phone" type="tel" inputmode="tel" maxlength="16" placeholder="0551234567" required autocomplete="tel" value="{{ form.phone }}">
+  <label for="location">Delivery location</label>
+  <input id="location" name="location" type="text" maxlength="200" placeholder="Area, street, house number" required value="{{ form.location }}">
+  <label for="landmark">Landmark (optional)</label>
+  <input id="landmark" name="landmark" type="text" maxlength="120" placeholder="e.g. opposite the white church" value="{{ form.landmark }}">
+  <input type="hidden" id="lat" name="lat" value="{{ form.lat }}"><input type="hidden" id="lng" name="lng" value="{{ form.lng }}">
+  <p><button type="button" id="geo-btn" class="btn small ghost">Use my GPS location</button> <span id="geo-msg" class="hint"></span></p>
+  <label for="note">Note for the kitchen (optional)</label>
+  <textarea id="note" name="note" maxlength="300" placeholder="e.g. no pepper, extra chicken">{{ form.note }}</textarea>
+  <br><button class="btn block" type="submit">Continue to payment</button>
+  <p class="hint center">Next you will see the MoMo number to pay. Your food is cooked after payment is confirmed.</p>
+</form>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/geo.js') }}" defer></script>{% endblock %}

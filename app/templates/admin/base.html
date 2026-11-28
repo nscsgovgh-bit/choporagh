@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>{% block title %}Admin{% endblock %} - Chopora</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body class="admin">
+{% set ep = request.endpoint or '' %}
+<header class="site-header"><div class="wrap">
+  <a class="brand" href="{{ url_for('admin.board') }}"><img src="{{ url_for('static', filename='img/logo.png') }}" alt="Chopora admin"></a>
+  <span class="who">ADMIN</span>
+</div></header>
+<nav class="anav"><div class="wrap">
+  <a href="{{ url_for('admin.board') }}" class="{{ 'on' if ep == 'admin.board' }}">Orders</a>
+  <a href="{{ url_for('admin.history') }}" class="{{ 'on' if ep == 'admin.history' }}">History</a>
+  <a href="{{ url_for('admin.menu') }}" class="{{ 'on' if ep.startswith('admin.menu') or ep.startswith('admin.option') }}">Menu</a>
+  <a href="{{ url_for('admin.report') }}" class="{{ 'on' if ep == 'admin.report' }}">Sales</a>
+  <a href="{{ url_for('admin.settings') }}" class="{{ 'on' if ep == 'admin.settings' }}">Settings</a>
+  <a href="{{ url_for('admin.audit_log') }}" class="{{ 'on' if ep == 'admin.audit_log' }}">Log</a>
+  <form method="post" action="{{ url_for('admin.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">Log out</button></form>
+</div></nav>
+<main class="wrap">
+  {% if not shop_ready %}<div class="banner">Customers cannot order yet: open <a href="{{ url_for('admin.settings') }}">Settings</a>, enter the MoMo number + name and turn the shop on.</div>{% endif %}
+  {% with msgs = get_flashed_messages(with_categories=true) %}{% for cat, m in msgs %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}{% endwith %}
+  {% block content %}{% endblock %}
+</main>
+{% block scripts %}{% endblock %}
+</body>
+</html>

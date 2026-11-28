@@ -1,0 +1,12 @@
+{% extends "admin/base.html" %}
+{% block title %}History{% endblock %}
+{% block content %}
+<h1 class="mt">Finished orders</h1>
+{% for o in orders %}
+<a class="ocard" href="{{ url_for('admin.order', ref=o.ref) }}">
+  <span><strong>{{ o.ref }}</strong> - {{ o.customer_name }}<br><small>{{ o.created_at|dt }} · {{ o.status_label }}</small></span>
+  <strong>GH₵ {{ o.total|cedis }}</strong>
+</a>
+{% else %}<p>No finished orders yet.</p>{% endfor %}
+<p>{% if page > 1 %}<a href="?page={{ page - 1 }}">&larr; Newer</a>{% endif %} {% if page < pages %}<a href="?page={{ page + 1 }}">Older &rarr;</a>{% endif %}</p>
+{% endblock %}

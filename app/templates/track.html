@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Track order - Chopora{% endblock %}
+{% block content %}
+<h1 class="mt">Track your order</h1>
+<form class="panel" method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label for="ref">Order reference</label>
+  <input id="ref" name="ref" type="text" maxlength="12" placeholder="CHP-XXXXXX" required autocomplete="off">
+  <label for="phone">Phone number used for the order</label>
+  <input id="phone" name="phone" type="tel" inputmode="tel" maxlength="16" required>
+  <br><button class="btn block" type="submit">Check status</button>
+</form>
+{% endblock %}

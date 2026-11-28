@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Staff login</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<main class="wrap">
+  <div class="panel mt">
+    <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Chopora" width="220">
+    <h2>Staff login</h2>
+    {% with msgs = get_flashed_messages(with_categories=true) %}{% for cat, m in msgs %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}{% endwith %}
+    <form method="post" autocomplete="off">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="u">Username</label><input id="u" name="username" type="text" maxlength="40" required autocomplete="username">
+      <label for="p">Password</label><input id="p" name="password" type="password" maxlength="200" required autocomplete="current-password">
+      <label for="c">6-digit code from your authenticator app</label>
+      <input id="c" name="code" type="text" inputmode="numeric" pattern="[0-9 ]{6,7}" maxlength="7" required autocomplete="one-time-code">
+      <br><button class="btn block" type="submit">Log in</button>
+    </form>
+  </div>
+</main>
+</body>
+</html>

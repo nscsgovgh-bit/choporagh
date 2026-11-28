@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block hero %}
+<section class="hero"><div class="wrap">
+  <h1>FOOD MENU</h1>
+  <p>Fresh, hot and delivered to your door in Kumasi.</p>
+  <span class="pill">Pay with MTN MoMo</span>
+</div></section>
+{% endblock %}
+{% block content %}
+{% if not shop_ready %}
+  <div class="banner pull">We are not taking orders right now. Please check back soon.</div>
+{% endif %}
+{% for cat, items in groups.items() %}
+  <h2 class="cat">{{ cat }}</h2>
+  <div class="grid">
+  {% for it in items %}
+    <article class="card {{ '' if it.available else 'sold' }}" id="item-{{ it.id }}">
+      <img class="ph" src="{{ url_for('static', filename=it.image or 'img/placeholder.svg') }}" alt="{{ it.name }}" loading="lazy">
+      <div class="body">
+        <h3>{{ it.name }}</h3>
+        {% if it.description %}<p class="desc">{{ it.description }}</p>{% endif %}
+        <div class="price">{% if it.from_price %}<small>From</small> {% endif %}GH₵ {{ it.base_price|cedis }}</div>
+        {% if it.available and shop_ready %}
+        <form class="add" method="post" action="{{ url_for('shop.cart_add') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="item_id" value="{{ it.id }}">
+          {% if it.options %}
+          <select name="option_id" required aria-label="Choose option for {{ it.name }}">
+            <option value="">Choose...</option>
+            {% for o in it.options %}<option value="{{ o.id }}">{{ o.label }}{% if o.extra_price %} (+GH₵ {{ o.extra_price|cedis }}){% endif %}</option>{% endfor %}
+          </select>
+          {% endif %}
+          <input type="number" name="qty" value="1" min="1" max="20" aria-label="Quantity">
+          <button class="btn small yellow" type="submit">Add</button>
+        </form>
+        {% elif not it.available %}<p class="hint"><strong>Sold out</strong> for now</p>{% endif %}
+      </div>
+    </article>
+  {% endfor %}
+  </div>
+{% endfor %}
+<p class="hint center mt">Prices are starting prices. Extras and proteins are added when you choose options.</p>
+{% endblock %}

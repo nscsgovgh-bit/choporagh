@@ -1,0 +1,10 @@
+{% extends "admin/base.html" %}
+{% block title %}Activity log{% endblock %}
+{% block content %}
+<h1 class="mt">Activity log</h1>
+<p class="hint">Every login, confirmation and change is recorded here (latest 200).</p>
+<div class="panel"><table class="table">
+<tr><th>When</th><th>Who</th><th>What</th><th>IP</th></tr>
+{% for l in logs %}<tr><td>{{ l.at|dt }}</td><td>{{ l.who }}</td><td>{{ l.action }}<br><small>{{ l.detail }}</small></td><td><small>{{ l.ip }}</small></td></tr>{% endfor %}
+</table></div>
+{% endblock %}

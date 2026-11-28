@@ -1,0 +1,60 @@
+{% extends "admin/base.html" %}
+{% block title %}{% if counts.awaiting %}({{ counts.awaiting }}) {% endif %}Orders{% endblock %}
+{% block content %}
+<div id="board" data-url="{{ url_for('admin.api_counts') }}" data-awaiting="{{ counts.awaiting }}" data-paid="{{ counts.paid }}"></div>
+
+<div class="page-head">
+  <h1>Orders</h1>
+  <span class="live"><i></i> Live</span>
+</div>
+
+{# sections arrive in this order: pay, paid, prep, out, wait #}
+{% set s_pay = sections[0][2] %}{% set s_paid = sections[1][2] %}{% set s_prep = sections[2][2] %}
+{% set s_out = sections[3][2] %}{% set s_wait = sections[4][2] %}
+
+<div class="stats">
+  <a class="stat {{ 'hot' if s_pay }}" href="#sec-pay"><b>{{ s_pay|length }}</b><span>Check payment</span></a>
+  <a class="stat {{ 'warm' if s_paid }}" href="#sec-paid"><b>{{ s_paid|length }}</b><span>To cook</span></a>
+  <a class="stat" href="#sec-prep"><b>{{ s_prep|length }}</b><span>Preparing</span></a>
+  <a class="stat" href="#sec-out"><b>{{ s_out|length }}</b><span>On the road</span></a>
+</div>
+
+{% macro card(o, css) %}
+<a class="o {{ css }}" href="{{ url_for('admin.order', ref=o.ref) }}">
+  <div class="o-top"><b class="o-ref">{{ o.ref }}</b><span class="o-total">GH₵ {{ o.total|cedis }}</span></div>
+  <div class="o-who">{{ o.customer_name }} · {{ o.phone }}</div>
+  <div class="o-items">{% for i in o.items[:2] %}{{ i.qty }}× {{ i.item_name }}{% if not loop.last %}, {% endif %}{% endfor %}{% if o.items|length > 2 %} +{{ o.items|length - 2 }} more{% endif %}</div>
+  <div class="o-loc">{{ o.location }}</div>
+  <div class="o-foot">
+    <span class="ago" data-since="{{ o.created_at.isoformat() }}">{{ o.created_at|dt }}</span>
+    {% if css == 'pay' and o.latest_payment %}<span class="chip red">Txn {{ o.latest_payment.txn_id }}</span>
+    {% elif css == 'wait' %}<span class="chip">Not paid yet</span>
+    {% else %}<span class="chip">Open &rarr;</span>{% endif %}
+  </div>
+</a>
+{% endmacro %}
+
+{% macro group(title, css, orders, hint='') %}
+{% if orders %}
+<h2 class="group {{ css }}" id="sec-{{ css }}">{{ title }} <span class="n">{{ orders|length }}</span>{% if hint %} <small>{{ hint }}</small>{% endif %}</h2>
+<div class="olist">{% for o in orders %}{{ card(o, css) }}{% endfor %}</div>
+{% endif %}
+{% endmacro %}
+
+{% if not (s_pay or s_paid or s_prep or s_out) %}
+  <div class="empty"><b>All caught up</b>New orders appear here by themselves, and the page beeps. Keep it open.</div>
+{% endif %}
+
+{{ group('Check payment', 'pay', s_pay, 'compare with your MoMo SMS') }}
+{{ group('Paid - start cooking', 'paid', s_paid) }}
+{{ group('Preparing', 'prep', s_prep) }}
+{{ group('Out for delivery', 'out', s_out) }}
+
+{% if s_wait %}
+<details class="waiting">
+  <summary>Waiting for customers to pay ({{ s_wait|length }})</summary>
+  <div class="olist">{% for o in s_wait %}{{ card(o, 'wait') }}{% endfor %}</div>
+</details>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/board.js') }}" defer></script>{% endblock %}

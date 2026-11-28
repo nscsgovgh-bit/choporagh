@@ -1,0 +1,41 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ 'New item' if is_new else 'Edit ' ~ item.name }}{% endblock %}
+{% block content %}
+<h1 class="mt">{{ 'New menu item' if is_new else 'Edit: ' ~ item.name }}</h1>
+<form class="panel" method="post" enctype="multipart/form-data">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label for="name">Name</label><input id="name" name="name" type="text" maxlength="80" required value="{{ request.form.get('name', item.name or '') }}">
+  <label for="description">Short description (optional)</label><input id="description" name="description" type="text" maxlength="200" value="{{ request.form.get('description', item.description or '') }}">
+  <label for="category">Category</label><input id="category" name="category" type="text" maxlength="40" value="{{ request.form.get('category', item.category or 'Meals') }}">
+  <label for="price">Base price (GH₵)</label><input id="price" name="price" type="text" inputmode="decimal" required value="{{ request.form.get('price', (item.base_price|cedis) if item.base_price else '') }}">
+  <label class="check"><input type="checkbox" name="from_price" value="1" {{ 'checked' if (item.from_price if is_new is false else true) }}> Show as "From GH₵..." (starting price)</label>
+  <label class="check"><input type="checkbox" name="available" value="1" {{ 'checked' if (item.available if is_new is false else true) }}> On sale (untick = sold out)</label>
+  <label for="sort">Order on the menu (small number = first)</label><input id="sort" name="sort" type="number" value="{{ item.sort if item.sort is not none else 100 }}">
+  <label for="image">Photo (JPG/PNG/WEBP){% if item.image %} - replaces current{% endif %}</label><input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp">
+  <br><button class="btn" type="submit">Save</button>
+</form>
+
+{% if not is_new %}
+<div class="panel">
+  <h3>Options (e.g. protein, soup, size)</h3>
+  <p class="hint">If an item has options, the customer must choose one. Put the extra cost in "Extra price" (0 if none).</p>
+  <table class="table">
+  {% for o in item.options %}
+    <tr><td>{{ o.label }}</td><td class="num">+ GH₵ {{ o.extra_price|cedis }}</td>
+    <td class="num"><form method="post" action="{{ url_for('admin.option_delete', item_id=item.id, opt_id=o.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn small ghost" type="submit">Remove</button></form></td></tr>
+  {% else %}<tr><td colspan="3">No options.</td></tr>{% endfor %}
+  </table>
+  <form method="post" action="{{ url_for('admin.option_add', item_id=item.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="label">New option name</label><input id="label" name="label" type="text" maxlength="60" required placeholder="e.g. Chicken">
+    <label for="extra">Extra price (GH₵)</label><input id="extra" name="extra" type="text" inputmode="decimal" value="0">
+    <br><button class="btn small" type="submit">Add option</button>
+  </form>
+</div>
+<form method="post" action="{{ url_for('admin.menu_delete', item_id=item.id) }}" class="panel">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button class="btn danger small" type="submit">Delete this item</button>
+  <span class="hint">Old orders keep their record.</span>
+</form>
+{% endif %}
+{% endblock %}

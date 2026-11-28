@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Oops - Chopora{% endblock %}
+{% block content %}
+<div class="panel center"><h1>{{ code }}</h1><p>{{ msg }}</p>
+<a class="btn" href="{{ url_for('shop.menu') }}">Back to menu</a></div>
+{% endblock %}
