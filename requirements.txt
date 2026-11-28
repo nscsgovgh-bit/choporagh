@@ -8,10 +8,5 @@ pyotp==2.11.2
 qrcode==8.2
 python-dotenv==1.2.4
 gunicorn==27.0.1
-Pillow==13.0.0
-# production database driver (PostgreSQL):
-# psycopg2-binary
-# production rate-limit storage (needed when gunicorn runs >1 worker):
-# redis
-psycopg2-binary
 Pillow>=10,<13
+psycopg2-binary
